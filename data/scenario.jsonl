@@ -1,0 +1,14 @@
+{"frame_id": 1, "ts": "2026-01-15T00:00:00", "location": "Main Gate", "position": [0, 0], "altitude": 30, "battery": 96, "description": "Person walking near main gate"}
+{"frame_id": 2, "ts": "2026-01-15T00:01:00", "location": "Main Gate", "position": [0, 0], "altitude": 30, "battery": 95, "description": "Person loitering at main gate"}
+{"frame_id": 3, "ts": "2026-01-15T00:02:00", "location": "Main Gate", "position": [0, 0], "altitude": 30, "battery": 95, "description": "Person standing at main gate"}
+{"frame_id": 4, "ts": "2026-01-15T00:03:00", "location": "Main Gate", "position": [0, 0], "altitude": 30, "battery": 94, "description": "Person leaving main gate"}
+{"frame_id": 5, "ts": "2026-01-15T03:10:00", "location": "Server Room", "position": [60, 50], "altitude": 30, "battery": 80, "description": "Person in black hoodie near server room door"}
+{"frame_id": 6, "ts": "2026-01-15T09:00:00", "location": "Main Gate", "position": [0, 0], "altitude": 30, "battery": 70, "description": "White delivery van entering main gate; person in brown uniform walking"}
+{"frame_id": 7, "ts": "2026-01-15T09:05:00", "location": "Front Door", "position": [20, 30], "altitude": 30, "battery": 69, "description": "Person in brown uniform at front door"}
+{"frame_id": 8, "ts": "2026-01-15T12:00:00", "location": "Garage", "position": [40, 10], "altitude": 30, "battery": 60, "description": "Blue Ford F150 truck parked at garage"}
+{"frame_id": 9, "ts": "2026-01-15T12:01:00", "location": "Main Gate", "position": [0, 0], "altitude": 30, "battery": 59, "description": "Blue Ford F150 truck entering main gate"}
+{"frame_id": 10, "ts": "2026-01-15T12:30:00", "location": "Main Gate", "position": [0, 0], "altitude": 30, "battery": 55, "description": "Blue Ford F150 truck leaving main gate"}
+{"frame_id": 11, "ts": "2026-01-15T15:00:00", "location": "Main Gate", "position": [0, 0], "altitude": 30, "battery": 45, "description": "Blue Ford F150 truck entering main gate"}
+{"frame_id": 12, "ts": "2026-01-15T15:02:00", "location": "Garage", "position": [40, 10], "altitude": 30, "battery": 44, "description": "Blue Ford F150 truck parked at garage"}
+{"frame_id": 13, "ts": "2026-01-15T19:30:00", "location": "Perimeter East", "position": [90, 20], "altitude": 30, "battery": 18, "description": "Person climbing fence at perimeter east"}
+{"frame_id": 14, "ts": "2026-01-15T23:15:00", "location": "Main Gate", "position": [0, 0], "altitude": 30, "battery": 15, "description": "Red Toyota car entering main gate"}
