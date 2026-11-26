@@ -14,13 +14,14 @@ KINDS = {"truck": "truck", "pickup": "truck", "f150": "truck", "car": "car", "se
 MAKES = {"ford", "toyota", "honda", "tesla", "bmw", "hyundai", "maruti", "mahindra", "tata", "chevrolet"}
 PERSON = r"\b(person|man|woman|people|individual|intruder|guard|courier|worker)\b"
 ACTIVITIES = [
-    ("entering", r"\b(enter(ed|ing|s)?|arriv(ed|ing|es)|drives? in)\b"),
-    ("leaving", r"\b(leav(ing|es|e)|exit(ed|ing|s)?|depart(ing|ed|s)?|drives? out)\b"),
+    ("entering", r"\b(enter(ed|ing|s)?|arriv(ed|ing|es)|driv(e|es|ing) in)\b"),
+    ("leaving", r"\b(leav(ing|es|e)|exit(ed|ing|s)?|depart(ing|ed|s)?|driv(e|es|ing) out)\b"),
     ("loitering", r"\b(loiter\w*|linger\w*|standing|waiting|idle)\b"),
     ("parked", r"\b(parked|stationary)\b"),
     ("climbing", r"\b(climb\w*|scal\w*|jump\w*)\b"),
     ("running", r"\brunn?ing\b"),
     ("walking", r"\b(walk\w*)\b"),
+    ("moving", r"\b(driving|moving|passing|reversing|backing|driv\w+)\b"),
 ]
 SKIP_MODEL = {"at", "in", "on", "near", "entering", "leaving", "parked", "truck", "car", "van", "suv"}
 
@@ -46,6 +47,8 @@ def _activity(text: str) -> str:
 
 def _vehicle(part: str) -> Optional[Detection]:
     words = re.findall(r"[a-z0-9]+", part)
+    # normalise simple plurals ("cars" -> "car") so VLM captions like "a lot full of cars" match
+    words = [w[:-1] if w.endswith("s") and w[:-1] in KINDS else w for w in words]
     kind = next((KINDS[w] for w in words if w in KINDS), None)
     make_idx = next((i for i, w in enumerate(words) if w in MAKES), None)
     if kind is None and make_idx is None:
@@ -71,9 +74,19 @@ def _person(part: str) -> Optional[Detection]:
 
 
 def parse_description(text: str) -> List[Detection]:
+    """One clause may mention both a person and a vehicle ("a woman standing in front of a car")."""
     out = []
     for part in re.split(r";", text.lower()):
-        d = _vehicle(part) or _person(part)
-        if d:
-            out.append(d)
+        v, p = _vehicle(part), _person(part)
+        if v and p:
+            # the activity words belong to the person; the vehicle is only "parked"/"moving" if said so
+            act = _activity(part)
+            v.activity = act if act in ("parked", "moving", "entering", "leaving") else "seen"
+            if re.search(r"\bparked\b", part):
+                v.activity = "parked"
+            if p.activity in ("parked", "moving"):
+                p.activity = "seen"
+            out += [p, v]
+        elif v or p:
+            out.append(v or p)
     return out

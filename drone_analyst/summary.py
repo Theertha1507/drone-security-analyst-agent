@@ -1,11 +1,8 @@
 def summarize(index, ctx) -> str:
-    objs = index.distinct_objects()
+    kinds = index.kind_summary()
     alerts = index.alerts()
-    vehicles = [o for o in objs if o["kind"] != "person"]
-    people = sum(o["n"] for o in objs if o["kind"] == "person")
-    vtxt = ", ".join(f"{o['label']} (x{ctx.entities[o['label']]['entries'] or o['n']})" for o in vehicles) or "no vehicles"
+    seen = ", ".join(f"{k['kind']} (in {k['frames']} frames)" for k in kinds) or "nothing"
     order = ["CRITICAL", "HIGH", "MEDIUM", "LOW"]
     top = next((s for s in order if any(a["severity"] == s for a in alerts)), None)
-    atxt = f"{len(alerts)} alerts (highest: {top})" if alerts else "no alerts"
-    return (f"Over {index.count_frames()} frames the drone saw {vtxt} and {people} person sightings, "
-            f"raising {atxt}.")
+    atxt = f"{len(alerts)} alert{'s' if len(alerts) != 1 else ''} (highest: {top})" if alerts else "no alerts"
+    return f"Over {index.count_frames()} frames the drone saw {seen}, raising {atxt}."

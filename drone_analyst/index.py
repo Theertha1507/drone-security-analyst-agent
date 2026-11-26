@@ -67,6 +67,16 @@ class FrameIndex:
         return self.c.execute("SELECT label, kind, COUNT(*) n, MIN(ts) first, MAX(ts) last FROM objects "
                               "GROUP BY label ORDER BY n DESC").fetchall()
 
+    def kind_summary(self):
+        """Per object kind: number of FRAMES it appears in (not distinct objects) + label variants."""
+        rows = self.c.execute("SELECT kind, COUNT(DISTINCT frame_id) frames, MIN(ts) first, MAX(ts) last "
+                              "FROM objects GROUP BY kind ORDER BY frames DESC").fetchall()
+        out = []
+        for r in rows:
+            labels = [x[0] for x in self.c.execute("SELECT DISTINCT label FROM objects WHERE kind=?", (r["kind"],))]
+            out.append({"kind": r["kind"], "frames": r["frames"], "first": r["first"], "last": r["last"], "labels": labels})
+        return out
+
     def alerts(self) -> List[sqlite3.Row]:
         return self.c.execute("SELECT * FROM alerts ORDER BY ts").fetchall()
 
