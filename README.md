@@ -1,3 +1,4 @@
+https://drive.google.com/drive/folders/1bJdS4C57ZfteJt1Fkc4CRD4OEKRz8m7h?usp=drive_link
 Frames are sampled with OpenCV and captioned with BLIP. Telemetry (position, altitude, battery, timestamps) is simulated.
 
 ## Data
