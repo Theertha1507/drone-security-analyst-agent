@@ -1,33 +1,22 @@
-# Drone Security Analyst Agent (prototype)
+Frames are sampled with OpenCV and captioned with BLIP. Telemetry (position, altitude, battery, timestamps) is simulated.
 
-## Feature spec
-**Value:** automated, searchable monitoring of a fixed property by a docked drone: immediate alerts plus a queryable history ("show all truck events").
+## Data
+- `data/scenario.jsonl`: simulated full day (text frames + telemetry) that exercises every alert rule.
+- The test clip (`clip.mp4`, not in the repo) is **AI-generated with Google Gemini**, not real footage. It is 10 seconds; frames were sampled once per second.
+- Caption runs on that clip:
 
-**Requirements**
-1. Ingest telemetry + frames (simulated as text descriptions) and log detected objects with time/location.
-2. Raise real-time alerts from rules: loitering, night presence, restricted zones, repeat vehicle entries, perimeter breach, low drone battery.
-3. Index every frame; query by time window, object, or free text.
-
-## Setup / run
-Python 3.10+, no third-party dependencies (SQLite FTS5 is bundled with Python).
-```
-python -m drone_analyst.simulator data/scenario.jsonl   # regenerate scenario
-python run.py                                          # logs + alerts + summary
-python run.py --ask "show all truck events"
-python run.py --chat                                   # follow-up Q&A
-python -m unittest discover -s tests -t .              # 21 tests
-```
-Optional LLM fallback: `pip install anthropic`, set `ANTHROPIC_API_KEY`, pass `llm=make_llm()` to `Agent`.
-
-## Design decisions
-- **Extractor behind a contract** (`Detection`): text parser today, VLM tomorrow, downstream unchanged.
-- **Context object** holds per-entity counts and a rolling window, so rules like "entered 2 times today" and dwell-based loitering don't re-query the DB.
-- **Cooldowns** per (rule, location) stop alert spam.
-- **SQLite + FTS5** for frame index: zero-setup, supports time, object and full-text queries.
-- Q&A uses deterministic intent routing first (cheap, testable), LLM only as fallback.
-
-## Testing
-`tests/test_all.py`: extraction (truck logged correctly, clothing, multi-object, empty), alerts (midnight loitering at 00:01, cooldown, repeat vehicle, restricted zone, breach, battery, no false alert by day, dwell-based loitering), index (time, object, FTS, completeness), Q&A and summary.
+| File | Captioner |
+|---|---|
+| `data/clip_scenario.jsonl` | BLIP-base, no prefix |
+| `data/clip_large.jsonl` | BLIP-large, no prefix (outputs the artifact word "araffe") |
+| `data/clip_large_prompted.jsonl` | BLIP-large + prefix "a photography of" (best; used for results) |
 
 ## AI tools used
-<!-- Fill in honestly: which tool, what it generated, what you changed. -->
+- **Claude (chat):** proposed the architecture; generated the first version of the extractor, index, context, alert rules, Q&A agent, simulator, tests, `video_to_scenario.py`, `scalability_test.py`; drafted the report from my results.
+- **Google Gemini:** generated the test video from a prompt I wrote.
+- **What I did:** set up the repo and environment, ran everything, debugged a Transformers version error (the `image-to-text` pipeline was removed, so BLIP is loaded directly), ran the BLIP-base / BLIP-large / prefix comparison, applied the fixes, ran the scalability test, and recorded the demo.
+- **Where the AI was wrong:** the first extractor dropped the person whenever a car was in the same caption; this was found on real BLIP captions and fixed. The BLIP script also needed changes for the newer library.
+- **Impact:** AI sped up scaffolding and debugging; the experiments and the analysis of failures are based on my runs.
+
+## Not built
+No LangChain agent. Q&A is rule-based, with an optional LLM fallback (`llm.py`) that is not used in the results.
